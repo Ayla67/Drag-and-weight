@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parachute Party</title>
+<meta name="claude:search" content="A cute two-team classroom quiz game about weight, mass, friction and drag. A bunny and a kitty drift down a pastel sky on parachutes; every correct answer lowers a team's critter one cloud, and the first to land safely on the cushion wins. Tap a cloud to drop a random student's name, answer multiple-choice questions against a timer, with attendance and confetti.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#EAF4FF,#1C2136);--sky1:light-dark(#CFE6FF,#2A3459);--sky2:light-dark(#FFE6F0,#3B3157);--card:light-dark(#FFFFFF,#2A2E49);--ink:light-dark(#2F2C4A,#F3F0FF);--mute:light-dark(#6F6A8E,#BDB7DD);--line:light-dark(#DCE4F5,#3E4366);
+--alma:light-dark(#FFC9B5,#E9A992);--almaD:light-dark(#C0634A,#FFC9B5);--leen:light-dark(#BDE8D6,#8FCFB6);--leenD:light-dark(#2F8A68,#BDE8D6);--sun:light-dark(#FFE59A,#E8CF7E);--lil:light-dark(#D9CCF7,#8F7FD0);--good:light-dark(#3E9B6E,#86D9AE);--bad:light-dark(#D25C73,#F39AAB)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;margin:0;line-height:1.05}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--lil);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{max-width:1280px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-left)) 6px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.top h1{font-size:clamp(30px,4vw,44px)}
+.top h1 span{color:light-dark(#8F7FD0,#C9B8FA)}
+.top p{margin:0;color:var(--mute);font-weight:700;font-size:14px}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-weight:800;font-size:14px;min-height:40px}
+.chip.warn{border-color:var(--bad);color:var(--bad)}
+</style>
+<header class="top">
+  <div><p>Grade 7 · Physics · Weight and drag</p><h1>Parachute <span>Party</span></h1></div>
+  <div class="tools">
+    <button class="chip" id="attBtn" type="button">Attendance</button>
+    <button class="chip" id="sndBtn" type="button">Sound on</button>
+    <button class="chip" id="themeBtn" type="button">Dark mode</button>
+    <button class="chip" id="newBtn" type="button">New game</button>
+  </div>
+</header>
+
+<style>
+.game{max-width:1280px;margin:0 auto;padding:6px max(16px,env(safe-area-inset-left)) 24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);gap:14px}
+.lane{position:relative;height:600px;border-radius:30px;overflow:hidden;background:linear-gradient(180deg,var(--sky1),var(--sky2));box-shadow:0 10px 30px -18px rgba(60,50,120,.5)}
+.lane .tag{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;z-index:3}
+.lane .tag b{font-family:"Baloo 2",sans-serif;font-size:21px;background:var(--card);padding:2px 14px;border-radius:999px}
+.lane .tag i{font-style:normal;font-weight:800;background:var(--card);padding:4px 12px;border-radius:999px;font-size:14px}
+.lane.turn{outline:4px solid var(--lil);outline-offset:-4px}
+.rung{position:absolute;left:0;right:0;height:0;border-top:2px dashed rgba(255,255,255,.55)}
+.rung span{position:absolute;right:10px;top:-11px;font-size:12px;font-weight:800;color:var(--mute);background:rgba(255,255,255,.5);border-radius:999px;padding:0 7px}
+.cloud{position:absolute;width:86px;height:34px;background:#fff;border-radius:40px;opacity:.85;animation:drift 18s linear infinite}
+.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.cloud::before{width:40px;height:40px;left:12px;top:-18px}.cloud::after{width:30px;height:30px;left:42px;top:-12px}
+@keyframes drift{0%{transform:translateX(-30px)}50%{transform:translateX(30px)}100%{transform:translateX(-30px)}}
+.ground{position:absolute;left:0;right:0;bottom:0;height:70px;background:light-dark(#CDEFC9,#3F5E4B);border-radius:50% 50% 0 0/30px 30px 0 0}
+.cushion{position:absolute;left:50%;bottom:30px;width:120px;height:34px;margin-left:-60px;border-radius:22px;border:3px solid rgba(255,255,255,.8)}
+.flower{position:absolute;bottom:14px;width:12px;height:12px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 4px #fff}
+.crit{position:absolute;left:50%;width:150px;margin-left:-75px;transition:top 1.3s cubic-bezier(.35,1.4,.5,1);z-index:2}
+.crit svg{width:100%;height:auto;display:block;animation:sway 3s ease-in-out infinite;transform-origin:50% 10%}
+@keyframes sway{50%{transform:rotate(5deg)}}
+.crit.happy svg{animation:hop .5s ease-in-out 3}
+@keyframes hop{50%{transform:translateY(-14px) rotate(-4deg)}}
+.crit.oops svg{animation:shake .45s 2}
+@keyframes shake{25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+.crit .sweat{opacity:0}.crit.oops .sweat{opacity:1}
+.crit .smile{opacity:1}.crit .frown{opacity:0}.crit.oops .smile{opacity:0}.crit.oops .frown{opacity:1}
+.crit.landed svg{animation:land .7s ease-out}
+@keyframes land{40%{transform:scaleY(.85) translateY(8px)}}
+@media(max-width:960px){.game{grid-template-columns:1fr 1fr}.stage{grid-column:1/-1;grid-row:1}.lane{height:460px}.crit{width:118px;margin-left:-59px}}
+</style>
+<main class="game">
+  <section class="lane" id="laneAlma" aria-label="Team Alma sky"></section>
+
+<style>
+.stage{background:var(--card);border-radius:30px;padding:22px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 30px -18px rgba(60,50,120,.5);min-height:600px}
+.turnline{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.who{font-weight:800;border-radius:999px;padding:6px 14px;color:#2F2C4A}
+.who.alma{background:var(--alma)}.who.leen{background:var(--leen)}
+.qn{color:var(--mute);font-weight:800;font-size:14px}
+.pick{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
+.pick h2{font-size:clamp(26px,3vw,34px)}
+.pick p{margin:0;color:var(--mute);font-weight:700}
+.bigcloud{position:relative;isolation:isolate;margin-top:50px;width:250px;height:120px;border:0;border-radius:80px;background:#fff;box-shadow:0 14px 30px -14px rgba(60,50,120,.45);font-family:"Baloo 2",sans-serif;font-size:24px;font-weight:800;color:#2F2C4A;transition:transform .2s}
+.bigcloud::before,.bigcloud::after{content:"";position:absolute;border-radius:50%;background:#fff;z-index:-1}
+.bigcloud::before{width:120px;height:120px;left:30px;top:-50px}.bigcloud::after{width:90px;height:90px;left:120px;top:-34px}
+.bigcloud.alma{background:var(--alma)}.bigcloud.alma::before,.bigcloud.alma::after{background:var(--alma)}
+.bigcloud.leen{background:var(--leen)}.bigcloud.leen::before,.bigcloud.leen::after{background:var(--leen)}
+.bigcloud:hover{transform:translateY(-4px)}
+.bigcloud.shake{animation:shake .25s infinite}
+.drop{min-height:86px;display:flex;align-items:center;justify-content:center}
+.raindrop{font-family:"Baloo 2",sans-serif;font-size:clamp(30px,4vw,46px);font-weight:800;padding:4px 26px;border-radius:999px;background:var(--sky1);animation:fall .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes fall{0%{transform:translateY(-60px) scale(.5);opacity:0}100%{transform:none;opacity:1}}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.btn{border:0;border-radius:999px;padding:12px 22px;font-weight:800;background:var(--lil);color:#2F2C4A;min-height:46px;font-size:16px}
+.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--ink)}
+.btn.no{background:transparent;border:2px solid var(--bad);color:var(--bad)}
+.gust{align-self:flex-start;background:var(--sun);color:#2F2C4A;border-radius:999px;padding:5px 14px;font-weight:800;font-size:14px;animation:wob 1s ease-in-out infinite}
+@keyframes wob{50%{transform:rotate(-3deg) scale(1.04)}}
+.q{font-family:"Baloo 2",sans-serif;font-size:clamp(22px,2.4vw,30px);font-weight:700;line-height:1.2}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{display:flex;gap:10px;align-items:center;text-align:left;border:2px solid var(--line);background:var(--bg);border-radius:20px;padding:12px 14px;font-weight:800;min-height:58px;transition:transform .15s}
+.opt:hover:not(:disabled){transform:translateY(-2px);border-color:var(--lil)}
+.opt .k{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--sun);color:#2F2C4A;font-family:"Baloo 2",sans-serif}
+.opt.right{border-color:var(--good);background:light-dark(#DDF4E7,#24483A)}.opt.wrong{border-color:var(--bad);background:light-dark(#FBE1E7,#4A2A35)}.opt.dim{opacity:.5}
+.opt:disabled{cursor:default}
+.res{border-radius:20px;padding:14px 16px;background:var(--bg);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.res b{font-family:"Baloo 2",sans-serif;font-size:22px;display:block}
+.res.ok b{color:var(--good)}.res.no b{color:var(--bad)}
+.res p{margin:2px 0 0;color:var(--mute)}
+.timer{width:58px;height:58px;flex:none;position:relative;border:0;background:none;padding:0}
+.timer svg{width:100%;height:100%;transform:rotate(-90deg)}
+.timer span{position:absolute;inset:0;display:grid;place-items:center;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:18px}
+.timer.low span{color:var(--bad)}
+@media(max-width:560px){.opts{grid-template-columns:1fr}.stage{min-height:0}}
+</style>
+  <section class="stage" id="stage" aria-live="polite"></section>
+
+  <section class="lane" id="laneLeen" aria-label="Team Leen sky"></section>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(6px)}
+.box{background:var(--card);border-radius:30px;padding:24px;max-width:720px;width:100%;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 50px -20px rgba(60,50,120,.6)}
+.box h2{font-size:34px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.names{display:flex;flex-wrap:wrap;gap:8px}
+.nm{border:0;border-radius:999px;padding:8px 13px;font-weight:800;color:#2F2C4A;min-height:40px}
+.alma .nm{background:var(--alma)}.leen .nm{background:var(--leen)}
+.nm[aria-pressed=false]{background:var(--bg);color:var(--mute);text-decoration:line-through}
+.win{text-align:center;align-items:center}
+.win .pair{display:flex;gap:20px;justify-content:center;flex-wrap:wrap}
+.win .pair div{border-radius:24px;padding:12px 18px;color:#2F2C4A;font-weight:800}
+@media(max-width:560px){.cols{grid-template-columns:1fr}}
+</style>
+<div class="ov" id="ov" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.9.3/confetti.browser.min.js"></script>
+<script>
+{
+const LEVELS=8,TIME=45;
+const TEAMS={alma:{name:"Team Alma",pet:"Bunny",players:["Alma","Lilian","Lily","Jaydaa","Anaya","Hajra","Louren","Saja","Ghazal","Retal","Hasnaa"]},
+ leen:{name:"Team Leen",pet:"Kitty",players:["Leen","Judy","Qamar","Anoud","Naya","Noor","Amna","Aisha","Joury","Talia","Mayar","Jomana","Lama"]}};
+// [question, correct, wrong, wrong, wrong, explanation]
+const Q=[
+["The force that opposes motion through air or water is called…","Drag","Friction","Weight","Tension","Drag is a resistive force that acts through a fluid, like air or water."],
+["Friction acts…","Where two surfaces touch","Only in water","Only in outer space","Only on falling objects","Friction is the force between a moving object and the surface it touches."],
+["Friction and drag are both…","Resistive forces","Gravitational forces","Magnetic forces","Applied forces","Any force that opposes motion is a resistive force."],
+["Mass is measured in…","Kilograms (kg)","Newtons (N)","Metres per second","Metres per second²","Mass is the amount of matter in an object, measured in kilograms."],
+["Weight is measured in…","Newtons (N)","Kilograms (kg)","Metres (m)","Seconds (s)","Weight is a force, so it is measured in newtons."],
+["Which of these has magnitude only, and no direction?","Mass","Weight","Drag","Friction","Mass is a scalar quantity. Forces like weight have a direction too."],
+["Compared with Earth, your weight on the Moon is…","Smaller","Bigger","Exactly the same","Zero","Weight depends on gravity. The Moon's gravity is weaker, so you weigh less there."],
+["A 60 kg astronaut flies to the Moon. What is her mass there?","60 kg","10 kg","0 kg","588.6 kg","Mass never changes with location. Only weight changes."],
+["A 10 kg object is on Earth (g = 9.81 m/s²). What is its weight?","98.1 N","10 N","49.4 N","100 N","Fg = m × g = 10 × 9.81 = 98.1 N"],
+["What is the weight of a 2 kg school bag on Earth?","19.62 N","2 N","9.81 N","20.62 N","Fg = 2 × 9.81 = 19.62 N"],
+["What is the weight of a 0.5 kg ball on Earth?","4.905 N","0.5 N","5.905 N","49.05 N","Fg = 0.5 × 9.81 = 4.905 N"],
+["A 0.5 kg ball falls with 2 N of drag. What is the net force on it?","2.905 N","6.905 N","4.905 N","2 N","Fnet = Fg − Fdrag = 4.905 − 2 = 2.905 N (about 2.91 N)"],
+["A truck's engine pushes with 4000 N. Friction is 2000 N and drag is 300 N. What is the net force?","1700 N","6300 N","2000 N","3700 N","Fnet = 4000 − 2000 − 300 = 1700 N"],
+["That 5000 kg truck has a net force of 1700 N. What is its acceleration?","0.34 m/s²","3.4 m/s²","1.7 m/s²","0.034 m/s²","a = Fnet ÷ m = 1700 ÷ 5000 = 0.34 m/s²"],
+["What is the weight of the 5000 kg truck?","49,050 N","5,000 N","4,905 N","490,500 N","Fg = 5000 × 9.81 = 49,050 N"],
+["As an object moves faster through air, the drag force…","Increases","Decreases","Stays the same","Disappears","Drag grows with speed, area and shape."],
+["Which of these does NOT change the drag on an object?","Its colour","Its speed","Its area","Its shape","Drag depends on speed, area and shape, not on colour."],
+["A skydiver reaches terminal velocity when…","Drag equals weight","Weight becomes zero","Drag becomes zero","Her mass gets smaller","When drag balances weight, the net force is zero, so she stops speeding up."],
+["When the net force on a moving object is 0 N, the object…","Keeps a constant speed","Speeds up","Stops at once","Falls faster","Fnet = 0 means no acceleration, so the speed stays the same."],
+["Opening a parachute slows a skydiver down because…","Its large area makes more drag","It makes the diver heavier","It switches off gravity","It removes all friction","A bigger area means much more drag, which slows the fall."],
+["Weight always pulls…","Toward the planet's centre","Straight upward","Sideways","Away from the planet","Gravity pulls objects toward the centre of the planet."],
+["A flat sheet of paper falls slower than the same paper crumpled. Why?","The flat sheet has more drag","The flat sheet is heavier","The ball has less mass","Gravity is stronger on the ball","Same mass and weight, but the flat sheet's bigger area makes more drag."],
+["An object's acceleration follows…","The net force","The biggest single force","Only its mass","Only its speed","Acceleration follows the net force, not the biggest single force."],
+["The truck's drag rises to 1000 N (engine 4000 N, friction 2000 N). What is the new net force?","1000 N","1700 N","3000 N","7000 N","Fnet = 4000 − 2000 − 1000 = 1000 N"]
+];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const other=t=>t==="alma"?"leen":"alma";
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+let S;
+const present=t=>TEAMS[t].players.filter(n=>!(S?.absent||[]).includes(n));
+function fresh(){const ab=S?.absent||[];return{absent:ab,lv:{alma:0,leen:0},pools:{alma:shuffle(TEAMS.alma.players.filter(n=>!ab.includes(n))),leen:shuffle(TEAMS.leen.players.filter(n=>!ab.includes(n)))},order:shuffle(Q.map((_,i)=>i)),qi:0,turn:"alma",phase:"pick",cur:null,done:false}}
+S=ls.get("parachute-v1",null);if(!S||!S.order||S.order.length!==Q.length)S=fresh();
+if(S.phase==="dropping")S.phase="pick";
+const save=()=>ls.set("parachute-v1",S);
+
+/* sound */
+let AC=null,snd=true;
+function tone(f,d=.12,type="triangle",v=.08,w=0){if(!snd)return;try{AC=AC||new AudioContext();const t=AC.currentTime+w,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+const sfx={pop:()=>tone(880,.08,"sine",.1),tick:()=>tone(1200,.03,"square",.02),good:()=>[523,659,784,1046].forEach((f,i)=>tone(f,.2,"triangle",.09,i*.08)),bad:()=>{tone(300,.25,"sine",.08);tone(220,.3,"sine",.08,.15)},whoosh:()=>{for(let i=0;i<8;i++)tone(400+i*60,.06,"sine",.03,i*.03)},win:()=>[523,659,784,659,784,1046,1318].forEach((f,i)=>tone(f,.25,"triangle",.1,i*.13))};
+
+/* critters */
+function critter(t){
+ const c=t==="alma"?["#FFB89E","#FFE1D6"]:["#A6E0C8","#E2F6EC"],fur=t==="alma"?"#FFF6F1":"#FFF8EC";
+ const ears=t==="alma"?`<ellipse cx="62" cy="104" rx="7" ry="18" fill="${fur}" stroke="#2F2C4A" stroke-width="2.5"/><ellipse cx="88" cy="104" rx="7" ry="18" fill="${fur}" stroke="#2F2C4A" stroke-width="2.5"/><ellipse cx="62" cy="106" rx="3" ry="11" fill="#FFC2D1"/><ellipse cx="88" cy="106" rx="3" ry="11" fill="#FFC2D1"/>`
+  :`<path d="M55 128 L58 104 L72 120 Z" fill="${fur}" stroke="#2F2C4A" stroke-width="2.5" stroke-linejoin="round"/><path d="M95 128 L92 104 L78 120 Z" fill="${fur}" stroke="#2F2C4A" stroke-width="2.5" stroke-linejoin="round"/>`;
+ return `<svg viewBox="0 0 150 190" role="img" aria-label="${TEAMS[t].name} ${TEAMS[t].pet.toLowerCase()} on a parachute">
+ <path d="M10 58 Q75 -8 140 58 Q122 48 104 58 Q90 46 75 58 Q60 46 46 58 Q28 48 10 58Z" fill="${c[0]}" stroke="#2F2C4A" stroke-width="2.5" stroke-linejoin="round"/>
+ <path d="M46 58 Q52 20 75 8 M104 58 Q98 20 75 8" stroke="${c[1]}" stroke-width="6" fill="none"/>
+ <path d="M12 58 L58 130 M46 58 L64 130 M104 58 L86 130 M138 58 L92 130" stroke="#2F2C4A" stroke-width="1.5" opacity=".6"/>
+ ${ears}
+ <circle cx="75" cy="140" r="24" fill="${fur}" stroke="#2F2C4A" stroke-width="2.5"/>
+ <circle cx="66" cy="137" r="3.2" fill="#2F2C4A"/><circle cx="84" cy="137" r="3.2" fill="#2F2C4A"/>
+ <circle cx="60" cy="146" r="4.5" fill="#FFB3C6" opacity=".8"/><circle cx="90" cy="146" r="4.5" fill="#FFB3C6" opacity=".8"/>
+ <path class="smile" d="M69 147 Q75 153 81 147" stroke="#2F2C4A" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+ <path class="frown" d="M69 151 Q75 145 81 151" stroke="#2F2C4A" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+ <path class="sweat" d="M100 124 q-5 8 0 11 q5 -3 0 -11z" fill="#8CC8F0"/>
+ <rect x="62" y="162" width="26" height="18" rx="7" fill="${c[0]}" stroke="#2F2C4A" stroke-width="2.5"/>
+ </svg>`;
+}
+const topFor=lv=>{const h=$("laneAlma").clientHeight||600;return 50+(h-260)*(lv/LEVELS)};
+function buildLane(t){
+ const L=$(t==="alma"?"laneAlma":"laneLeen");
+ let h=`<div class="tag"><b>${TEAMS[t].name}</b><i id="lv-${t}">0 / ${LEVELS}</i></div>`;
+ [[12,18],[58,40],[20,64],[62,82]].forEach(([x,y],i)=>h+=`<div class="cloud" style="left:${x}%;top:${y}%;animation-delay:-${i*4}s"></div>`);
+ h+=`<div class="ground"></div><div class="cushion" style="background:var(--${t})"></div>`;
+ [12,30,70,88].forEach(x=>h+=`<div class="flower" style="left:${x}%"></div>`);
+ h+=`<div class="crit" id="crit-${t}">${critter(t)}</div>`;
+ L.innerHTML=h;
+}
+function placeCrits(){["alma","leen"].forEach(t=>{const c=$("crit-"+t);c.style.top=topFor(S.lv[t])+"px";$("lv-"+t).textContent=S.lv[t]+" / "+LEVELS;c.classList.toggle("landed",S.lv[t]>=LEVELS)});
+ $("laneAlma").classList.toggle("turn",S.turn==="alma"&&!S.done);$("laneLeen").classList.toggle("turn",S.turn==="leen"&&!S.done)}
+const mood=(t,m)=>{const c=$("crit-"+t);c.classList.remove("happy","oops");void c.offsetWidth;c.classList.add(m);setTimeout(()=>c.classList.remove(m),1600)};
+
+/* timer */
+let tInt=null;
+function startTimer(){clearInterval(tInt);tInt=setInterval(()=>{if(S.phase!=="question")return;S.cur.left--;if(S.cur.left<=5&&S.cur.left>0)sfx.tick();if(S.cur.left<=0){clearInterval(tInt);S.phase="timeup";sfx.bad();save();render()}else drawTimer()},1000)}
+function drawTimer(){const el=$("timer");if(!el)return;const C=2*Math.PI*24;el.querySelector(".run").style.strokeDashoffset=C*(1-S.cur.left/S.cur.max);el.querySelector("span").textContent=S.cur.left;el.classList.toggle("low",S.cur.left<=10)}
+
+/* flow */
+function drop(){
+ if(S.phase!=="pick"||S.done)return;const t=S.turn;
+ if(!present(t).length){openAtt();return}
+ if(!S.pools[t].length)S.pools[t]=shuffle(present(t));
+ S.phase="dropping";render();sfx.whoosh();
+ const pool=S.pools[t];let n=0;const total=14;
+ const step=()=>{const d=$("drop");if(d)d.innerHTML=`<span class="raindrop">${esc(pool[n%pool.length])}</span>`;sfx.tick();n++;
+  if(n<total)setTimeout(step,70+n*14);else{const i=Math.random()*pool.length|0,name=pool.splice(i,1)[0];
+   const qid=S.order[S.qi],q=Q[qid],gust=Math.random()<.2;
+   S.cur={team:t,player:name,qid,opts:shuffle(q.slice(1,5)),chosen:null,left:TIME,max:TIME,gust};S.phase="ready";save();sfx.pop();render()}};
+ step();
+}
+function notHere(){const n=S.cur.player;if(!S.absent.includes(n))S.absent.push(n);S.pools[S.cur.team]=S.pools[S.cur.team].filter(x=>x!==n);S.cur=null;S.phase="pick";save();render();drop()}
+function begin(){S.phase="question";save();render();startTimer()}
+function answer(o){
+ if(S.phase!=="question"&&!(S.phase==="timeup"&&o===null))return;clearInterval(tInt);
+ const q=Q[S.cur.qid],t=S.cur.team;S.cur.chosen=o;S.phase="answered";
+ if(o===q[1]){const step=S.cur.gust?2:1;S.lv[t]=Math.min(LEVELS,S.lv[t]+step);sfx.good();placeCrits();mood(t,"happy");
+  if(typeof confetti==="function")confetti({particleCount:90,spread:70,origin:{x:t==="alma"?.18:.82,y:.5},colors:t==="alma"?["#FFC9B5","#FFE59A","#D9CCF7"]:["#BDE8D6","#FFE59A","#D9CCF7"]})}
+ else{sfx.bad();mood(t,"oops")}
+ save();render();
+}
+function next(){
+ S.qi++;S.cur=null;
+ const landed=["alma","leen"].filter(t=>S.lv[t]>=LEVELS);
+ if(landed.length||S.qi>=Q.length){finish();return}
+ S.turn=other(S.turn);S.phase="pick";save();render();
+}
+function finish(){
+ S.done=true;S.phase="done";save();render();
+ const a=S.lv.alma,l=S.lv.leen,w=a>l?"alma":l>a?"leen":null;sfx.win();
+ const cols=w==="alma"?["#FFC9B5","#FFE59A","#D9CCF7","#FFFFFF"]:w==="leen"?["#BDE8D6","#FFE59A","#D9CCF7","#FFFFFF"]:["#FFC9B5","#BDE8D6","#FFE59A","#D9CCF7"];
+ if(typeof confetti==="function"){const end=Date.now()+3500;(function f(){confetti({particleCount:5,angle:60,spread:60,origin:{x:0,y:.7},colors:cols,zIndex:30});confetti({particleCount:5,angle:120,spread:60,origin:{x:1,y:.7},colors:cols,zIndex:30});if(Date.now()<end)requestAnimationFrame(f)})()}
+ $("ov").innerHTML=`<div class="box win" role="dialog" aria-modal="true" aria-labelledby="wt"><div style="width:170px">${critter(w||"alma")}</div>
+  <h2 id="wt">${w?esc(TEAMS[w].name)+" landed safely!":"It's a tie!"}</h2>
+  <p style="margin:0;color:var(--mute);font-weight:700">${w?"The "+TEAMS[w].pet.toLowerCase()+" floated all the way down to the cushion. Great physics!":"Both critters are at the same height. Perfectly balanced, like drag and weight!"}</p>
+  <div class="pair"><div style="background:var(--alma)">Team Alma · ${a} / ${LEVELS} clouds</div><div style="background:var(--leen)">Team Leen · ${l} / ${LEVELS} clouds</div></div>
+  <div class="row"><button class="btn" id="again" type="button">Play again</button><button class="btn ghost" id="closeW" type="button">Back to the sky</button></div></div>`;
+ $("ov").hidden=false;$("again").onclick=()=>{$("ov").hidden=true;S=fresh();save();buildAll()};$("closeW").onclick=()=>$("ov").hidden=true;
+}
+
+/* render stage */
+function render(){
+ placeCrits();const st=$("stage"),t=S.turn,T=TEAMS[t];
+ const head=`<div class="turnline"><span class="who ${t}">${esc(T.name)}'s turn</span><span class="qn">Question ${Math.min(S.qi+1,Q.length)} of ${Q.length}</span></div>`;
+ if(S.done){st.innerHTML=head.replace(/'s turn/,"")+`<div class="pick"><h2>Game over</h2><p>Alma ${S.lv.alma} · Leen ${S.lv.leen} clouds</p><button class="btn" id="showW" type="button">Show the winner</button></div>`;$("showW").onclick=finish;return}
+ if(S.phase==="pick"||S.phase==="dropping"){
+  st.innerHTML=head+`<div class="pick"><h2>Tap the cloud to drop a name!</h2><p>A name will rain down from ${esc(T.name)}'s cloud.</p>
+   <button class="bigcloud ${t}${S.phase==="dropping"?" shake":""}" id="cloudBtn" type="button" ${S.phase==="dropping"?"disabled":""}>Drop a name</button>
+   <div class="drop" id="drop"></div><p style="font-size:14px">${S.pools[t].length||present(t).length} students still waiting · first to ${LEVELS} clouds lands and wins</p></div>`;
+  $("cloudBtn").onclick=drop;return}
+ if(S.phase==="ready"){
+  st.innerHTML=head+`<div class="pick"><h2>Raindrop says…</h2><div class="drop"><span class="raindrop">${esc(S.cur.player)}</span></div>
+   ${S.cur.gust?'<span class="gust">Wind gust! This one is worth 2 clouds</span>':""}
+   <div class="row"><button class="btn" id="goQ" type="button">Show the question</button><button class="btn no" id="nh" type="button">Not here · drop another</button></div></div>`;
+  $("goQ").onclick=begin;$("nh").onclick=notHere;return}
+ const q=Q[S.cur.qid],C=2*Math.PI*24,L="ABCD";
+ let h=`<div class="turnline"><span class="who ${t}">${esc(S.cur.player)} · ${esc(T.name)}</span>
+  <button class="timer" id="timer" type="button" aria-label="Timer"><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="24" fill="none" stroke="var(--line)" stroke-width="6"/><circle class="run" cx="29" cy="29" r="24" fill="none" stroke="var(--lil)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-S.cur.left/S.cur.max)}"/></svg><span>${S.cur.left}</span></button></div>
+  ${S.cur.gust?'<span class="gust">Wind gust! Worth 2 clouds</span>':""}<div class="q">${esc(q[0])}</div><div class="opts">`;
+ S.cur.opts.forEach((o,i)=>{let c="opt";if(S.phase==="answered"){if(o===q[1])c+=" right";else if(o===S.cur.chosen)c+=" wrong";else c+=" dim"}
+  h+=`<button class="${c}" type="button" data-i="${i}" ${S.phase!=="question"?"disabled":""}><span class="k">${L[i]}</span><span>${esc(o)}</span></button>`});
+ h+="</div>";
+ if(S.phase==="timeup")h+=`<div class="res no"><div style="flex:1 1 260px"><b>Time's up, ${esc(S.cur.player)}!</b><p>The answer is still hidden. You decide.</p></div><div class="row"><button class="btn" id="more" type="button">+10 seconds</button><button class="btn ghost" id="reveal" type="button">Show the answer</button><button class="btn ghost" id="skip" type="button">Next, keep it hidden</button></div></div>`;
+ if(S.phase==="answered"){const ok=S.cur.chosen===q[1],last=S.qi+1>=Q.length||["alma","leen"].some(x=>S.lv[x]>=LEVELS);
+  h+=`<div class="res ${ok?"ok":"no"}"><div style="flex:1 1 260px"><b>${ok?`Yay! The ${T.pet.toLowerCase()} floats down ${S.cur.gust?"2 clouds":"a cloud"}`:S.cur.chosen===null?"Time's up! The "+T.pet.toLowerCase()+" stays put":"Oops! The "+T.pet.toLowerCase()+" stays put"}</b><p>${esc(q[5])}</p></div><button class="btn" id="nextB" type="button">${last?"See who landed":"Next: "+esc(TEAMS[other(t)].name)}</button></div>`}
+ st.innerHTML=h;
+ st.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(S.cur.opts[+b.dataset.i]));
+ if($("nextB"))$("nextB").onclick=next;
+ if($("more")){$("more").onclick=()=>{S.cur.left=10;S.cur.max=10;S.phase="question";save();render();startTimer()};$("reveal").onclick=()=>answer(null);$("skip").onclick=()=>{S.phase="answered";next()}}
+}
+
+/* attendance */
+function openAtt(){
+ const col=t=>`<div class="${t}"><h3 style="font-size:22px;margin-bottom:8px">${TEAMS[t].name} · <span id="cn-${t}">${present(t).length}</span> here</h3><div class="names">${TEAMS[t].players.map(n=>`<button class="nm" type="button" data-t="${t}" data-n="${esc(n)}" aria-pressed="${!S.absent.includes(n)}">${esc(n)}</button>`).join("")}</div></div>`;
+ $("ov").innerHTML=`<div class="box" role="dialog" aria-modal="true" aria-labelledby="at"><h2 id="at">Who's here today?</h2><p style="margin:0;color:var(--mute)">Tap a name to mark her absent. Absent students won't rain down from the cloud.</p><div class="cols">${col("alma")}${col("leen")}</div><div class="row" style="justify-content:flex-start"><button class="btn" id="attOk" type="button">Done</button><button class="btn ghost" id="attAll" type="button">Everyone is here</button></div></div>`;
+ $("ov").hidden=false;
+ const set=(b,here)=>{const n=b.dataset.n,t=b.dataset.t;b.setAttribute("aria-pressed",here);
+  if(here){S.absent=S.absent.filter(x=>x!==n);if(!S.pools[t].includes(n))S.pools[t].push(n)}else{if(!S.absent.includes(n))S.absent.push(n);S.pools[t]=S.pools[t].filter(x=>x!==n)}
+  $("cn-"+t).textContent=present(t).length};
+ $("ov").querySelectorAll(".nm").forEach(b=>b.onclick=()=>set(b,b.getAttribute("aria-pressed")!=="true"));
+ $("attAll").onclick=()=>$("ov").querySelectorAll(".nm").forEach(b=>set(b,true));
+ $("attOk").onclick=()=>{$("ov").hidden=true;save();render()};
+}
+
+/* controls */
+$("attBtn").onclick=openAtt;
+$("sndBtn").onclick=e=>{snd=!snd;e.currentTarget.textContent=snd?"Sound on":"Sound off"};
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches};
+const thLabel=()=>$("themeBtn").textContent=isDark()?"Light mode":"Dark mode";
+const th=ls.get("parachute-theme",null);if(th)document.documentElement.dataset.theme=th;thLabel();
+$("themeBtn").onclick=()=>{const n=isDark()?"light":"dark";document.documentElement.dataset.theme=n;ls.set("parachute-theme",n);thLabel()};
+let arm=null;$("newBtn").onclick=e=>{const b=e.currentTarget;if(arm){clearTimeout(arm);arm=null;b.classList.remove("warn");b.textContent="New game";clearInterval(tInt);S=fresh();save();buildAll();return}
+ b.classList.add("warn");b.textContent="Tap again to restart";arm=setTimeout(()=>{arm=null;b.classList.remove("warn");b.textContent="New game"},3000)};
+document.addEventListener("keydown",e=>{if(!$("ov").hidden||S.phase!=="question")return;const i="abcd".indexOf(e.key.toLowerCase());if(i>=0)answer(S.cur.opts[i])});
+addEventListener("resize",placeCrits);
+function buildAll(){buildLane("alma");buildLane("leen");render()}
+buildAll();if(S.phase==="question")startTimer();
+}
+</script>
+</body>
+</html>
